@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { verifyC2PAManifestBinding, type C2PAManifest } from '@humonics/sdk';
 
 const CONTENT_HASH_RE = /^[a-f0-9]{64}$/;
 
@@ -15,6 +16,31 @@ export function registerVerifyRoute(app: FastifyInstance): void {
       const result = await app.sdk.verify(contentHash);
 
       return reply.status(200).send(result);
+    },
+  );
+
+  app.post<{ Body: { contentHash?: string; manifest?: C2PAManifest } }>(
+    '/v1/verify/c2pa',
+    async (request, reply) => {
+      const { contentHash, manifest } = request.body ?? {};
+      if (!contentHash || !CONTENT_HASH_RE.test(contentHash) || !manifest) {
+        return reply.status(400).send({
+          error: 'INVALID_INPUT',
+          message: 'contentHash (64-char hex) and manifest are required',
+        });
+      }
+
+      const result = await app.sdk.verify(contentHash);
+      const manifestBound = verifyC2PAManifestBinding(
+        manifest,
+        contentHash,
+        result.certificate?.did,
+      );
+
+      return reply.status(200).send({
+        ...result,
+        c2paValid: result.certified && manifestBound,
+      });
     },
   );
 }
