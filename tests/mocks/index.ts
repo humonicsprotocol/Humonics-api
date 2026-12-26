@@ -19,6 +19,7 @@ export const MOCK_CERT = {
 export function mockSdk(overrides: Partial<HumonicsClient> = {}): HumonicsClient {
   return {
     verify: jest.fn().mockResolvedValue({ certified: true, certificate: MOCK_CERT } as VerificationResult),
+    getCertificate: jest.fn().mockResolvedValue(MOCK_CERT),
     batchVerify: jest.fn().mockResolvedValue([]),
     issue: jest.fn(),
     revoke: jest.fn(),

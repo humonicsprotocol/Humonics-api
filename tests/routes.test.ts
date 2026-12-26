@@ -75,16 +75,16 @@ describe('GET /v1/verify/:contentHash', () => {
 describe('GET /v1/certificates/:certId', () => {
   it('returns certificate for a valid certId', async () => {
     const app = buildApp();
-    const res = await app.inject({ method: 'GET', url: '/v1/certificates/cert_abc123' });
+    const res = await app.inject({ method: 'GET', url: `/v1/certificates/${VALID_HASH}` });
     expect(res.statusCode).toBe(200);
     expect(res.json().certificate.id).toBe('cert_abc123');
   });
 
   it('returns 404 when not certified', async () => {
     const app = buildApp({
-      verify: jest.fn().mockResolvedValue({ certified: false }),
+      getCertificate: jest.fn().mockResolvedValue(null),
     });
-    const res = await app.inject({ method: 'GET', url: '/v1/certificates/cert_missing' });
+    const res = await app.inject({ method: 'GET', url: `/v1/certificates/${VALID_HASH}` });
     expect(res.statusCode).toBe(404);
   });
 });

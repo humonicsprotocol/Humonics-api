@@ -11,10 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: Humonics-api
+      - uses: actions/checkout@v4
+        with:
+          repository: humonicsprotocol/Humonics-sdk
+          path: Humonics-sdk
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
+      - name: Build @humonics/sdk
+        working-directory: Humonics-sdk
+        run: npm ci && npm run build
+      - name: Build and test @humonics/api
+        working-directory: Humonics-api
+        run: npm ci && npm run build && npm test

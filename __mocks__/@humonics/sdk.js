@@ -13,10 +13,17 @@ class HumonicsError extends Error {
 class HumonicsClient {
   constructor() {
     this.verify = jest.fn();
+    this.getCertificate = jest.fn();
     this.batchVerify = jest.fn();
     this.issue = jest.fn();
     this.revoke = jest.fn();
   }
 }
 
-module.exports = { HumonicsClient, HumonicsError };
+function verifyC2PAManifestBinding(manifest, expectedContentHash, expectedDid) {
+  if (!manifest || manifest.contentHash !== expectedContentHash) return false;
+  if (expectedDid && manifest.creatorDid !== expectedDid) return false;
+  return Array.isArray(manifest.assertions) && manifest.assertions.length > 0;
+}
+
+module.exports = { HumonicsClient, HumonicsError, verifyC2PAManifestBinding };
